@@ -1,0 +1,332 @@
+<style>
+  :root {
+    --ink: #1f2a1f;
+    --paper: #f6f3ea;
+    --card: #ffffff;
+    --line: #d9d2bd;
+    --moss: #4a6741;
+    --moss-dark: #33472d;
+    --clay: #b8562f;
+    --gold: #c99a3d;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  .wrap {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    background: var(--paper);
+    color: var(--ink);
+    padding: 2rem;
+    border-radius: 14px;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  .eyebrow {
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--moss);
+    margin: 0 0 4px;
+  }
+  h1 {
+    font-family: 'Georgia', serif;
+    font-size: 26px;
+    font-weight: 700;
+    margin: 0 0 4px;
+    color: var(--ink);
+  }
+  .sub {
+    font-size: 14px;
+    color: #5a5548;
+    margin: 0 0 1.5rem;
+    font-family: 'Courier New', monospace;
+  }
+  .board {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-bottom: 1.75rem;
+  }
+  .piece {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 14px;
+    cursor: pointer;
+    text-align: left;
+    font-family: 'Courier New', monospace;
+    transition: border-color 0.15s ease, transform 0.1s ease;
+  }
+  .piece:hover { border-color: var(--moss); }
+  .piece.selected { border-color: var(--clay); border-width: 2px; background: #fdf6ef; }
+  .piece.out { opacity: 0.5; cursor: not-allowed; }
+  .piece-name { font-size: 14px; font-weight: 700; margin: 0 0 4px; color: var(--ink); font-family: Georgia, serif; }
+  .piece-status { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
+  .status-avail { color: var(--moss); }
+  .status-out { color: var(--clay); }
+  .status-count { color: #8a8470; }
+  form { display: grid; gap: 12px; margin-bottom: 1.25rem; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  label { font-family: 'Courier New', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #6b6654; display: block; margin-bottom: 4px; }
+  input, select {
+    width: 100%;
+    font-family: Georgia, serif;
+    font-size: 14px;
+    padding: 9px 10px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--card);
+    color: var(--ink);
+  }
+  input:focus, select:focus { outline: none; border-color: var(--moss); }
+  .err { color: var(--clay); font-size: 12px; font-family: 'Courier New', monospace; margin-top: -6px; }
+  button.submit {
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: var(--moss);
+    color: #f6f3ea;
+    border: none;
+    border-radius: 7px;
+    padding: 12px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  button.submit:hover { background: var(--moss-dark); }
+  .msg { font-family: 'Courier New', monospace; font-size: 13px; padding: 10px 12px; border-radius: 7px; margin-bottom: 1rem; }
+  .msg.ok { background: #e7f0e2; color: var(--moss-dark); border: 1px solid #c3d8b8; }
+  .msg.bad { background: #f6e6de; color: var(--clay); border: 1px solid #ecc5ac; }
+  .ledger { margin-top: 1.75rem; border-top: 1px solid var(--line); padding-top: 1.25rem; }
+  .ledger h2 { font-size: 15px; font-family: Georgia, serif; margin: 0 0 10px; }
+  .entry {
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: 'Courier New', monospace; font-size: 12px;
+    padding: 9px 0; border-bottom: 1px solid var(--line);
+  }
+  .entry:last-child { border-bottom: none; }
+  .entry .who { color: var(--ink); }
+  .entry .item { color: #6b6654; }
+  .pill { font-size: 10px; letter-spacing: 0.05em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; }
+  .pill.out { background: #f6e6de; color: var(--clay); }
+  .pill.returned { background: #e7f0e2; color: var(--moss-dark); }
+  .return-btn {
+    font-family: 'Courier New', monospace; font-size: 10px; text-transform: uppercase;
+    background: none; border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; cursor: pointer; color: var(--ink);
+  }
+  .return-btn:hover { border-color: var(--moss); }
+  .empty { font-family: 'Courier New', monospace; font-size: 12px; color: #8a8470; padding: 8px 0; }
+  .loading { font-family: 'Courier New', monospace; font-size: 13px; color: #8a8470; padding: 2rem 0; text-align: center; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+</style>
+
+<div class="wrap">
+  <h2 class="sr-only">ASSS game rental registration: pick an item, submit your details, and view or clear the current rental ledger.</h2>
+  <p class="eyebrow">Animal Science Students Society</p>
+  <h1>Game corner rentals</h1>
+  <p class="sub">pick a piece · fill the slip · sign it out</p>
+
+  <div id="board" class="board">
+    <div class="loading">Setting the board…</div>
+  </div>
+
+  <div id="msg"></div>
+
+  <form id="rental-form" style="display:none;">
+    <div class="row2">
+      <div>
+        <label for="name">Name</label>
+        <input type="text" id="name" placeholder="Juan Dela Cruz" />
+      </div>
+      <div>
+        <label for="sid">Student ID</label>
+        <input type="text" id="sid" placeholder="2023-00123" />
+      </div>
+    </div>
+    <div class="row2">
+      <div>
+        <label for="course">Course / year</label>
+        <input type="text" id="course" placeholder="BS Animal Science 2" />
+      </div>
+      <div>
+        <label for="contact">Contact number</label>
+        <input type="text" id="contact" placeholder="09XX XXX XXXX" />
+      </div>
+    </div>
+    <div id="form-err" class="err" style="display:none;"></div>
+    <button type="submit" class="submit">Sign out selected item</button>
+  </form>
+
+  <div class="ledger">
+    <h2>Current ledger</h2>
+    <div id="ledger-list"></div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var CATALOG = [
+    { id: 'cards1', name: 'Playing cards (set A)', qty: 2 },
+    { id: 'cards2', name: 'Playing cards (set B)', qty: 2 },
+    { id: 'mat1', name: 'Playing mat', qty: 3 },
+    { id: 'chess1', name: 'Chess board', qty: 2 },
+    { id: 'dama1', name: 'Dama board', qty: 1 },
+    { id: 'domino1', name: 'Dominoes set', qty: 1 }
+  ];
+
+  var selectedItem = null;
+  var rentals = [];
+
+  function fmtDate(ts) {
+    var d = new Date(ts);
+    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' ' +
+           d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function outCountFor(itemId) {
+    return rentals.filter(function(r) { return r.itemId === itemId && r.status === 'out'; }).length;
+  }
+
+  function renderBoard() {
+    var board = document.getElementById('board');
+    board.innerHTML = '';
+    CATALOG.forEach(function(item) {
+      var outCount = outCountFor(item.id);
+      var available = item.qty - outCount;
+      var div = document.createElement('div');
+      div.className = 'piece' + (available <= 0 ? ' out' : '') + (selectedItem === item.id ? ' selected' : '');
+      div.innerHTML =
+        '<p class="piece-name">' + item.name + '</p>' +
+        '<p class="piece-status ' + (available > 0 ? 'status-avail' : 'status-out') + '">' +
+        (available > 0 ? 'Available' : 'All out') +
+        '</p>' +
+        '<p class="piece-status status-count">' + available + ' of ' + item.qty + ' free</p>';
+      if (available > 0) {
+        div.addEventListener('click', function() {
+          selectedItem = item.id;
+          document.getElementById('rental-form').style.display = 'grid';
+          document.getElementById('msg').innerHTML = '';
+          renderBoard();
+        });
+      }
+      board.appendChild(div);
+    });
+  }
+
+  function renderLedger() {
+    var list = document.getElementById('ledger-list');
+    if (rentals.length === 0) {
+      list.innerHTML = '<p class="empty">No rentals yet. First one on the board wins.</p>';
+      return;
+    }
+    var sorted = rentals.slice().sort(function(a, b) { return b.ts - a.ts; });
+    list.innerHTML = '';
+    sorted.forEach(function(r) {
+      var item = CATALOG.find(function(c) { return c.id === r.itemId; });
+      var entry = document.createElement('div');
+      entry.className = 'entry';
+      var right = r.status === 'out'
+        ? '<span class="pill out">Out</span> <button class="return-btn" data-id="' + r.id + '">Mark returned</button>'
+        : '<span class="pill returned">Returned</span>';
+      entry.innerHTML =
+        '<span><span class="who">' + escapeHtml(r.name) + '</span> · <span class="item">' + (item ? item.name : r.itemId) + '</span><br>' +
+        '<span class="item">' + fmtDate(r.ts) + '</span></span>' +
+        '<span>' + right + '</span>';
+      list.appendChild(entry);
+    });
+    list.querySelectorAll('.return-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        markReturned(btn.getAttribute('data-id'));
+      });
+    });
+  }
+
+  function escapeHtml(s) {
+    var d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
+  }
+
+  async function saveRentals() {
+    try {
+      await window.storage.set('asss-rentals', JSON.stringify(rentals), true);
+    } catch (e) {
+      console.error('Save failed', e);
+    }
+  }
+
+  async function markReturned(id) {
+    var r = rentals.find(function(x) { return x.id === id; });
+    if (r) { r.status = 'returned'; }
+    await saveRentals();
+    renderBoard();
+    renderLedger();
+  }
+
+  function showMsg(text, ok) {
+    document.getElementById('msg').innerHTML =
+      '<div class="msg ' + (ok ? 'ok' : 'bad') + '">' + text + '</div>';
+  }
+
+  document.getElementById('rental-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    var errEl = document.getElementById('form-err');
+    errEl.style.display = 'none';
+
+    var name = document.getElementById('name').value.trim();
+    var sid = document.getElementById('sid').value.trim();
+    var course = document.getElementById('course').value.trim();
+    var contact = document.getElementById('contact').value.trim();
+
+    if (!selectedItem) {
+      errEl.textContent = 'Pick an item from the board first.';
+      errEl.style.display = 'block';
+      return;
+    }
+    if (!name || !sid || !course || !contact) {
+      errEl.textContent = 'Fill in every field before signing out.';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    var item = CATALOG.find(function(c) { return c.id === selectedItem; });
+    var available = item.qty - outCountFor(item.id);
+    if (available <= 0) {
+      showMsg('That item just ran out. Pick another.', false);
+      selectedItem = null;
+      document.getElementById('rental-form').style.display = 'none';
+      renderBoard();
+      return;
+    }
+
+    var entry = {
+      id: 'r' + Date.now() + Math.random().toString(36).slice(2, 7),
+      itemId: selectedItem,
+      name: name, sid: sid, course: course, contact: contact,
+      status: 'out', ts: Date.now()
+    };
+    rentals.push(entry);
+    await saveRentals();
+
+    showMsg('Signed out. Bring it back to the ASSS table when done.', true);
+    selectedItem = null;
+    document.getElementById('rental-form').reset();
+    document.getElementById('rental-form').style.display = 'none';
+    renderBoard();
+    renderLedger();
+  });
+
+  async function init() {
+    try {
+      var res = await window.storage.get('asss-rentals', true);
+      rentals = res && res.value ? JSON.parse(res.value) : [];
+    } catch (e) {
+      rentals = [];
+    }
+    renderBoard();
+    renderLedger();
+  }
+
+  init();
+})();
+</script>
